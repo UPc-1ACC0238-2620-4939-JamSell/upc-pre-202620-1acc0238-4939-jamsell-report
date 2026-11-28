@@ -1625,8 +1625,6 @@ La principal dificultad fue que varias ramas de la aplicación modificaban los m
 
 ## 4.2.3. Sprint 3
 
-<!-- Las secciones 4.2.3.1 a 4.2.3.5, 4.2.3.7 y 4.2.3.8 las completan los demás integrantes según el reparto del equipo. Aquí solo van 4.2.3.6 y 4.2.3.9 (Nadhim). -->
-
 ### 4.2.3.6. Execution Evidence for Sprint Review
 
 Durante el Sprint 3 el equipo trabajó la aplicación móvil en Android Studio (Kotlin y Jetpack Compose) y en Flutter. Las historias de usuario de Nadhim fueron US-46 (visualizar alertas de eventos sanitarios próximos) y US-47 (reprogramar un evento sanitario pendiente), ambas para los segmentos Ganadero y Veterinario. Juan José implementó US-48 (filtrar lecturas de dispositivo por rango de fechas) y US-49 (filtrar el reporte de ganado antes de exportar). En el flujo veterinario de la aplicación Flutter, Nadhim no tuvo historias en los Sprints 1 y 2, y su aporte comenzó en el Sprint 3. Las pantallas se ejecutaron en el emulador de Android Studio y en un dispositivo físico Android, conectadas al backend desplegado.
@@ -1694,6 +1692,450 @@ Las mismas pantallas se probaron en un dispositivo físico Android con la aplica
 </div>
 
 ---
+
+## 4.2.3.7. Services Documentation Evidence for Sprint Review
+
+Durante el Sprint 3 se continuó con la evolución de los servicios REST de Gethics, principalmente en los bounded contexts relacionados con IoT y Analytics. El objetivo de esta etapa fue extender las capacidades ya disponibles en el backend sin alterar los contratos utilizados por las aplicaciones móviles, incorporando mecanismos de filtrado que permitan al usuario consultar información más específica antes de visualizarla o exportarla.
+
+La documentación de los servicios se mantiene disponible mediante Swagger UI y OpenAPI, lo que permite revisar los contratos REST, parámetros, formatos de entrada, códigos de respuesta y estructuras retornadas por cada endpoint. Asimismo, los cambios realizados durante este sprint fueron validados utilizando PostgreSQL real antes de ser integrados y desplegados en el entorno de staging.
+
+La documentación pública del backend se encuentra disponible en:
+
+- **Swagger UI:** https://gethics-backend-staging-7qth.onrender.com/swagger-ui/index.html
+- **OpenAPI:** https://gethics-backend-staging-7qth.onrender.com/v3/api-docs
+- **Backend staging:** https://gethics-backend-staging-7qth.onrender.com
+
+### US48 — Filtrado de lecturas IoT por rango de fechas
+
+Para la US48 se extendió el servicio existente de consulta de lecturas de dispositivos IoT. En lugar de crear un endpoint adicional, se conservaron la ruta, estructura de respuesta, paginación y ordenamiento desarrollados previamente, agregando los parámetros opcionales `from` y `to`.
+
+El endpoint utilizado es:
+
+```http
+GET /api/v1/devices/{id}/readings
+```
+
+Los parámetros disponibles son los siguientes:
+
+| Parámetro | Ubicación | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- | --- |
+| `id` | Path | UUID | Sí | Identificador único del dispositivo IoT. |
+| `page` | Query | Integer | No | Número de página solicitado. El valor por defecto es `0`. |
+| `size` | Query | Integer | No | Cantidad de lecturas por página. El valor por defecto es `20`. |
+| `from` | Query | Date (`yyyy-MM-dd`) | No | Fecha inicial inclusiva del rango de consulta. |
+| `to` | Query | Date (`yyyy-MM-dd`) | No | Fecha final inclusiva del rango de consulta. |
+
+Los parámetros `from` y `to` son independientes. Por lo tanto, el servicio permite realizar consultas abiertas utilizando únicamente uno de los dos límites.
+
+Ejemplo de una consulta con rango completo:
+
+```http
+GET /api/v1/devices/{deviceId}/readings?page=0&size=20&from=2026-11-01&to=2026-11-30
+```
+
+Ejemplo utilizando solamente una fecha inicial:
+
+```http
+GET /api/v1/devices/{deviceId}/readings?from=2026-11-01
+```
+
+Ejemplo utilizando solamente una fecha final:
+
+```http
+GET /api/v1/devices/{deviceId}/readings?to=2026-11-30
+```
+
+Cuando no se proporcionan los parámetros `from` y `to`, el servicio conserva el comportamiento desarrollado previamente para la consulta paginada de lecturas.
+
+El filtrado se realiza directamente en PostgreSQL mediante una `Specification` de JPA. De esta manera, las lecturas que no cumplen los criterios no son recuperadas para posteriormente ser filtradas en memoria.
+
+Internamente, el rango se interpreta de la siguiente manera:
+
+```text
+recordedAt >= from 00:00:00
+
+recordedAt < día siguiente a to, 00:00:00
+```
+
+Esta estrategia permite considerar ambos límites como inclusivos y evita depender de la precisión de segundos, milisegundos o microsegundos de la base de datos.
+
+El campo `recordedAt` es almacenado como `LocalDateTime` y actualmente no incorpora información de zona horaria, por lo que el backend realiza la comparación utilizando directamente el día de calendario registrado.
+
+La respuesta mantiene la estructura paginada existente:
+
+```json
+{
+  "content": [
+    {
+      "id": "reading-uuid",
+      "metric": "temperature",
+      "value": 38.2,
+      "recordedAt": "2026-11-28T08:00:00"
+    }
+  ],
+  "page": 0,
+  "size": 20,
+  "totalElements": 1,
+  "totalPages": 1
+}
+```
+
+El ejemplo anterior es únicamente representativo de la estructura del contrato.
+
+Los principales códigos HTTP documentados para este servicio son:
+
+| Código | Resultado |
+| --- | --- |
+| `200 OK` | Consulta procesada correctamente, incluyendo aquellos casos en los que no existen lecturas dentro del rango seleccionado. |
+| `400 Bad Request` | Rango inválido, formato de fecha incorrecto, identificador inválido u otros parámetros no válidos. |
+| `404 Not Found` | El dispositivo solicitado no existe. |
+
+Cuando `from` es posterior a `to`, el backend devuelve una respuesta `400 Bad Request`.
+
+Ejemplo:
+
+```json
+{
+  "message": "El parametro from no puede ser posterior a to."
+}
+```
+
+Asimismo, una fecha con un formato diferente a `yyyy-MM-dd` es rechazada antes de ejecutar la consulta.
+
+La Figura correspondiente evidencia la documentación desplegada en Swagger para la US48, donde se observan los parámetros `page`, `size`, `from` y `to`.
+
+> **Swagger UI del endpoint de lecturas IoT con filtros por rango de fechas.**
+
+![Swagger US48 - IoT readings date filters](./images/us48-swagger-iot-readings-filter.png)
+
+La implementación fue validada utilizando PostgreSQL 16.15 real. Al finalizar la US48, la suite del backend ejecutó correctamente 724 pruebas sin fallos ni pruebas omitidas.
+
+---
+
+### US49 — Filtrado de reportes de ganado antes de exportar
+
+Para la US49 se extendieron los servicios previamente implementados para la visualización y exportación de reportes de ganado.
+
+Los endpoints existentes se conservaron:
+
+```http
+GET /api/v1/reports
+```
+
+```http
+GET /api/v1/reports/export
+```
+
+Antes de US49, estos servicios ya permitían delimitar el reporte mediante `ownerId`, `from` y `to`.
+
+Durante el Sprint 3 se incorporaron dos parámetros opcionales adicionales:
+
+- `type`
+- `category`
+
+Los parámetros disponibles para la consulta del reporte son:
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| `ownerId` | UUID | Sí | Identificador del propietario cuyos datos serán incluidos en el reporte. |
+| `from` | Date | Según contrato existente | Fecha inicial del período del reporte. |
+| `to` | Date | Según contrato existente | Fecha final del período del reporte. |
+| `type` | Enum | No | Permite filtrar movimientos financieros por `INCOME` o `EXPENSE`. |
+| `category` | String | No | Permite filtrar movimientos financieros por categoría. La comparación no distingue mayúsculas y minúsculas. |
+
+El parámetro `type` solamente admite los siguientes valores:
+
+```text
+INCOME
+EXPENSE
+```
+
+No se utiliza el valor `ALL` en el contrato REST. Cuando el usuario no desea filtrar por tipo, Android omite el parámetro.
+
+Ejemplo de una consulta filtrada:
+
+```http
+GET /api/v1/reports?ownerId={ownerId}&from=2026-11-01&to=2026-11-30&type=EXPENSE&category=Alimento
+```
+
+La misma combinación de parámetros puede utilizarse al solicitar la exportación:
+
+```http
+GET /api/v1/reports/export?ownerId={ownerId}&from=2026-11-01&to=2026-11-30&type=EXPENSE&category=Alimento
+```
+
+Uno de los criterios técnicos principales de la implementación consiste en que la consulta visible y la exportación compartan los mismos filtros.
+
+La lógica se centraliza mediante el mismo objeto de consulta:
+
+```text
+GetLivestockReportQuery
+```
+
+De esta manera, la aplicación de los criterios no se duplica entre la visualización y la exportación del archivo.
+
+El flujo implementado puede resumirse de la siguiente manera:
+
+```text
+Filtros seleccionados
+        |
+        v
+GetLivestockReportQuery
+        |
+        v
+FinancialTransactionRepository
+        |
+        v
+PostgreSQL
+        |
+        +----------------------+
+        |                      |
+        v                      v
+Reporte JSON              Exportación CSV
+```
+
+Los filtros se combinan utilizando una condición lógica `AND`.
+
+Por ejemplo:
+
+```text
+ownerId
+AND rango de fechas
+AND type = EXPENSE
+AND category = Alimento
+```
+
+El filtrado financiero se ejecuta mediante consultas a PostgreSQL y no mediante filtrado posterior en memoria.
+
+Cuando no se proporcionan `type` ni `category`, los servicios conservan el comportamiento de las historias anteriores y la estructura de la exportación permanece compatible.
+
+---
+
+### Consistencia entre la visualización y la exportación
+
+La US49 requiere que los criterios utilizados para visualizar el reporte sean los mismos utilizados posteriormente al generar el archivo CSV.
+
+Por esta razón, tanto el endpoint:
+
+```http
+GET /api/v1/reports
+```
+
+como:
+
+```http
+GET /api/v1/reports/export
+```
+
+aceptan los mismos criterios de filtrado.
+
+Las pruebas automatizadas verifican que los siguientes valores coincidan entre la respuesta JSON y el CSV:
+
+- Total de ingresos.
+- Total de egresos.
+- Resultado neto.
+- Tipo de movimiento aplicado.
+- Categoría aplicada.
+- Período consultado.
+
+La exportación conserva el formato CSV existente.
+
+La respuesta HTTP utiliza:
+
+```http
+Content-Type: text/csv;charset=UTF-8
+```
+
+y una cabecera similar a:
+
+```http
+Content-Disposition: attachment; filename="reporte-ganado-2026-11-01-2026-11-30.csv"
+```
+
+Cuando no se aplican los filtros nuevos, la estructura del archivo permanece compatible con la exportación desarrollada previamente.
+
+Cuando se aplican filtros, el archivo incorpora información que permite identificar los criterios utilizados.
+
+---
+
+### Corrección de consistencia de movimientos anulados
+
+Durante la validación de US49 se identificó un comportamiento inconsistente proveniente de la US31.
+
+El contrato existente de movimientos financieros establece que un movimiento anulado deja de contribuir al balance. Sin embargo, las consultas utilizadas posteriormente por Analytics todavía incluían dichos movimientos dentro de los totales de los reportes.
+
+El problema fue reproducido mediante pruebas de integración contra PostgreSQL.
+
+Por ejemplo, al considerar movimientos activos y anulados, se obtuvieron inicialmente resultados superiores a los valores esperados:
+
+```text
+Ingresos obtenidos inicialmente: 800
+Ingresos esperados: 500
+
+Egresos obtenidos inicialmente: 230
+Egresos esperados: 120
+```
+
+Se corrigieron las consultas financieras para incluir únicamente movimientos cuyo estado no corresponda a un movimiento anulado.
+
+La condición se aplica directamente en PostgreSQL:
+
+```text
+isVoided = false
+```
+
+Esto permite que:
+
+- Los movimientos anulados no participen en los totales.
+- Los filtros de US49 solamente consideren transacciones vigentes.
+- La respuesta JSON y el CSV mantengan los mismos resultados.
+- El resumen financiero existente quede alineado con el contrato previamente documentado.
+
+La corrección no modificó el proceso mediante el cual se anula un movimiento financiero.
+
+---
+
+### Códigos HTTP de los servicios de reportes
+
+Los principales comportamientos documentados son:
+
+| Código | Escenario |
+| --- | --- |
+| `200 OK` | El reporte fue generado correctamente. |
+| `400 Bad Request` | Algún parámetro de entrada es inválido, por ejemplo un valor de `type` no soportado o una fecha incorrecta. |
+| `404 Not Found` | En la exportación no existe información disponible para generar el archivo solicitado. |
+
+Por ejemplo, la siguiente solicitud es inválida:
+
+```http
+GET /api/v1/reports?ownerId={ownerId}&type=ALL
+```
+
+El backend responde:
+
+```json
+{
+  "message": "Parametro invalido: type"
+}
+```
+
+En cambio, para representar la opción "Todos" de Android, el parámetro `type` simplemente se omite.
+
+---
+
+### Documentación OpenAPI de US49
+
+Swagger/OpenAPI fue actualizado para documentar los nuevos parámetros en ambos endpoints.
+
+En particular, `type` se documenta como un parámetro opcional cuyo conjunto de valores está limitado a:
+
+```text
+INCOME
+EXPENSE
+```
+
+Mientras que `category` se documenta como un filtro opcional de categoría.
+
+La documentación también especifica que los filtros se utilizan en la generación y exportación del reporte.
+
+> **Figura X. Swagger UI del endpoint de reportes con los filtros de US49.**
+
+```md
+![Swagger US49 - Livestock report filters](./images/us49-swagger-report-filters.png)
+```
+
+---
+
+### Validación técnica de los servicios
+
+Los cambios realizados en los servicios correspondientes a US48 y US49 fueron verificados mediante pruebas unitarias, pruebas de integración y pruebas de persistencia utilizando PostgreSQL real.
+
+La línea base final alcanzada en el backend después de US49 fue:
+
+| Verificación | Resultado |
+| --- | --- |
+| Pruebas ejecutadas | 755 |
+| Pruebas aprobadas | 755 |
+| Pruebas fallidas | 0 |
+| Pruebas omitidas | 0 |
+| Motor de base de datos | PostgreSQL 16 |
+| Maven Verify | BUILD SUCCESS |
+| Checkstyle | 0 violaciones |
+| Empaquetado JAR | Exitoso |
+
+Durante la ejecución inicial del pipeline de integración continua se detectó un agotamiento de conexiones disponibles en PostgreSQL:
+
+```text
+FATAL: sorry, too many clients already
+SQL State: 53300
+```
+
+La causa fue identificada en la combinación de múltiples contextos de pruebas de Spring y los valores predeterminados de los pools de conexiones HikariCP.
+
+Antes de la corrección se llegó a observar un pico aproximado de:
+
+```text
+98 / 100 conexiones
+```
+
+Se ajustó exclusivamente la configuración utilizada durante las pruebas:
+
+```properties
+spring.datasource.hikari.minimum-idle=1
+spring.datasource.hikari.idle-timeout=10000
+```
+
+Después de la corrección, el pico observado se redujo aproximadamente a:
+
+```text
+22 - 24 / 100 conexiones
+```
+
+La suite completa continuó ejecutándose correctamente con 755 pruebas aprobadas.
+
+---
+
+### Consideraciones de seguridad y limitaciones actuales
+
+A pesar de que los servicios desarrollados durante el Sprint 3 se encuentran funcionalmente implementados, durante las validaciones se identificó una limitación transversal relacionada con la identidad del propietario.
+
+Los servicios reciben un `ownerId` de tipo UUID para delimitar la información correspondiente a un ganadero. Sin embargo, el bounded context IAM utiliza identificadores de otro tipo y la aplicación Android todavía conserva un `DEFAULT_OWNER_ID` utilizado durante el desarrollo.
+
+Por lo tanto, actualmente debe distinguirse entre:
+
+```text
+Filtrado de información por ownerId
+```
+
+y:
+
+```text
+Autorización del usuario autenticado sobre dicho ownerId
+```
+
+Los servicios realizan correctamente el primer comportamiento, pero el vínculo definitivo entre la sesión IAM y el UUID de propietario continúa siendo una deuda técnica transversal del producto.
+
+Esta limitación no fue modificada dentro de US48 ni US49 debido a que requiere cambios de arquitectura y coordinación entre diferentes bounded contexts.
+
+Asimismo, en el entorno de staging no existían suficientes lecturas IoT ni movimientos financieros asociados al propietario de prueba para realizar una demostración completa con información real. Por ello, la lógica de filtrado fue validada principalmente mediante pruebas automatizadas, pruebas de persistencia con PostgreSQL real y pruebas instrumentadas de las aplicaciones móviles.
+
+---
+
+### Resultado del Sprint 3
+
+Como resultado del Sprint 3, los servicios REST de Gethics permiten:
+
+- Consultar lecturas IoT utilizando rangos de fechas opcionales.
+- Mantener la paginación y el ordenamiento de las lecturas.
+- Aplicar rangos abiertos utilizando solamente una fecha inicial o final.
+- Consultar reportes de ganado utilizando criterios adicionales de tipo de movimiento y categoría.
+- Aplicar combinaciones de filtros.
+- Generar una exportación CSV utilizando exactamente los mismos criterios de la consulta.
+- Excluir correctamente movimientos financieros anulados de los cálculos.
+- Documentar los contratos mediante Swagger/OpenAPI.
+- Validar las consultas y exportaciones contra PostgreSQL real.
+
+Estas mejoras amplían las capacidades de consulta y análisis del producto sin romper los contratos utilizados previamente por las aplicaciones móviles y proporcionan evidencia reproducible para la revisión técnica del Sprint 3.
 
 ### 4.2.3.9. Team Collaboration Insights during Sprint
 
