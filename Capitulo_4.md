@@ -1625,6 +1625,54 @@ La principal dificultad fue que varias ramas de la aplicación modificaban los m
 
 ## 4.2.3. Sprint 3
 
+### 4.2.3.3. Sprint Backlog 3
+
+**Responsable:** Mateo Paolo Salazar Miranda
+
+El Sprint Backlog del Sprint 3 incorpora dos User Stories por integrante, agregadas al tablero de Trello para el TB2. Cada historia se asigna a una plataforma según el perfil del usuario: el flujo del **ganadero** se implementa en la aplicación Android (Android Studio) y el flujo del **veterinario** en la aplicación Flutter. Las historias de dispositivos IoT y reportes se implementan en los Web Services.
+
+| Integrante | User Stories del Sprint 3 |
+|---|---|
+| Luis Angel Pillaca Vidal | US-40, US-41 |
+| Mauricio Sebastian Castillo Yataco | US-42, US-43 |
+| Mateo Paolo Salazar Miranda | US-44, US-45 |
+| Nadhim Abigail Raymundo Villarroel | US-46, US-47 |
+| Juan Jose Meza Huanacune | US-48, US-49 |
+
+| Sprint # | Story Id | Story Title | Assigned To | Plataforma / flujo |
+|---|---|---|---|---|
+| Sprint 3 | US-40 | Reintentar sincronización de eventos sanitarios offline | Luis Angel Pillaca Vidal | Ganadero y Veterinario |
+| Sprint 3 | US-41 | Filtrar movimientos financieros por tipo y rango de fechas | Luis Angel Pillaca Vidal | Ganadero |
+| Sprint 3 | US-42 | Filtrar y buscar animales por código o estado | Mauricio Sebastian Castillo Yataco | Ganadero y Veterinario |
+| Sprint 3 | US-43 | Consultar detalle completo de un animal | Mauricio Sebastian Castillo Yataco | Ganadero y Veterinario |
+| Sprint 3 | US-44 | Ver detalle de un cliente asignado | Mateo Paolo Salazar Miranda | Veterinario (Flutter) |
+| Sprint 3 | US-45 | Consultar historial de atenciones por cliente | Mateo Paolo Salazar Miranda | Veterinario (Flutter) |
+| Sprint 3 | US-46 | Visualizar alertas de eventos sanitarios próximos | Nadhim Abigail Raymundo Villarroel | Ganadero y Veterinario |
+| Sprint 3 | US-47 | Reprogramar un evento sanitario pendiente | Nadhim Abigail Raymundo Villarroel | Ganadero y Veterinario |
+| Sprint 3 | US-48 | Filtrar lecturas de dispositivo por rango de fechas | Juan Jose Meza Huanacune | IoT / Monitoreo |
+| Sprint 3 | US-49 | Filtrar reporte de ganado antes de exportar | Juan Jose Meza Huanacune | Ganadero |
+
+> Los Story Points y el estado de las historias de los demás integrantes se registran en el tablero de Trello del equipo; en esta tabla solo se consignan los datos confirmados para el Sprint 3.
+
+#### Historias de Mateo Paolo Salazar Miranda
+
+Ambas historias pertenecen a la épica **EPIC-07 — Gestión Veterinaria y Clientes**, tienen **3 Story Points** cada una y se implementan en la aplicación Flutter del veterinario.
+
+| Story Id | Story Title | Task Id | Task Title |
+|---|---|---|---|
+| US-44 | Ver detalle de un cliente asignado | US-44-T01 | Crear la pantalla de detalle del cliente asignado. |
+| US-44 | Ver detalle de un cliente asignado | US-44-T02 | Mapear modelos y obtener datos desde el servicio/repositorio veterinario. |
+| US-44 | Ver detalle de un cliente asignado | US-44-T03 | Validar estados de carga, error y ausencia de granjas. |
+| US-45 | Consultar historial de atenciones por cliente | US-45-T01 | Definir el DTO/modelo de atención veterinaria para el historial. |
+| US-45 | Consultar historial de atenciones por cliente | US-45-T02 | Implementar la consulta y ordenamiento de registros en el ViewModel. |
+| US-45 | Consultar historial de atenciones por cliente | US-45-T03 | Mostrar estado vacío y manejo de errores de red. |
+
+**US-44 · Ver detalle de un cliente asignado.** Permite que el veterinario consulte el detalle de un cliente asignado, con su información de contacto, granjas vinculadas y resumen de pacientes. Criterios de aceptación: (1) al seleccionar un cliente de su lista de asignados se visualizan los datos del cliente y sus granjas asociadas; (2) si el cliente no tiene granjas registradas, la pantalla lo informa sin interrumpir la vista.
+
+**US-45 · Consultar historial de atenciones por cliente.** Permite que el veterinario revise el historial cronológico de atenciones realizadas a los animales de un cliente asignado. Criterios de aceptación: (1) las atenciones se muestran ordenadas por fecha con su diagnóstico o detalle principal; (2) si el cliente no tiene atenciones registradas, se muestra un mensaje indicando que no hay atenciones previas.
+
+Además de US-44 y US-45, Mateo mantiene en la aplicación Flutter las historias del flujo veterinario que le corresponden de los Sprints anteriores: **US06** (listar y buscar animales, cubierta por el listado de la pestaña Animales), **US-29** (identificar un animal con código QR) y **US-36** (consultar los animales sin conexión).
+
 ## 4.2.3.5. Testing Suite Evidence for Sprint Review
 
 Durante el Sprint 3 se ejecutaron pruebas automatizadas y de integración sobre los principales componentes desarrollados en Gethics. El objetivo fue verificar que las nuevas funcionalidades implementadas no generaran regresiones sobre las historias previamente integradas y que los contratos entre backend y aplicaciones móviles se mantuvieran consistentes.
@@ -1848,6 +1896,32 @@ Las pruebas de integración verificaron el funcionamiento de SQLite y el monitor
 ```md
 ![Flutter US35 offline validation](./images/flutter-us35-offline.png)
 ```
+
+#### Pruebas de las historias de Mateo Paolo Salazar Miranda
+
+Para las historias del flujo veterinario a cargo de Mateo se escribieron pruebas automatizadas sobre los repositorios, los ViewModels y las pantallas, usando un cliente HTTP simulado (`MockClient`) para no depender del backend. Cada historia se desarrolló en su propia rama a partir de `develop` y se verificó con `flutter analyze` y `flutter test` antes de abrir el Pull Request.
+
+| Historia | Rama / Pull Request | Pruebas nuevas | Total de pruebas de la suite | `flutter analyze` |
+| --- | --- | ---: | ---: | --- |
+| US-44 · Ver detalle de un cliente asignado | `feature/US-44-detalle-cliente-asignado` (#13) | 12 | 230 aprobadas | Sin problemas |
+| US-45 · Consultar historial de atenciones por cliente | `feature/US-45-historial-atenciones-cliente` (#14) | 9 | 239 aprobadas | Sin problemas |
+| US-36 · Consultar los animales sin conexión | `feature/US-36-animales-sin-conexion` (#15) | 12 | 230 aprobadas | Sin problemas |
+| US-29 · Identificar un animal con código QR | `feature/US-29-identificar-animal-qr` (#16) | 14 | 232 aprobadas | Sin problemas |
+
+Los totales corresponden a cada rama por separado, ya que las cuatro parten de `develop` (US-45 se apoya sobre la rama de US-44). En todas las ejecuciones hubo 0 pruebas fallidas y 0 omitidas.
+
+Validación de los criterios de aceptación:
+
+- **US-44, escenario 1 (consulta exitosa):** el ViewModel del detalle carga las granjas y los pacientes del cliente a la vez y la pantalla muestra la ubicación, la fecha de asignación, las granjas y el resumen de pacientes.
+- **US-44, escenario 2 (cliente sin granjas):** una respuesta sin granjas deja la lista vacía sin error, y la pantalla muestra el aviso «El cliente no cuenta con granjas registradas.» sin interrumpir el resto del detalle. Si fallan solo los pacientes, el detalle se muestra igual.
+- **US-45, escenario 1 (listado de atenciones):** el ViewModel ordena las atenciones de la más reciente a la más antigua, dejando al final las que no tienen fecha, y la pantalla muestra el arete, el diagnóstico y el tratamiento.
+- **US-45, escenario 2 (historial vacío):** una respuesta sin atenciones muestra el mensaje «Este cliente aún no tiene atenciones registradas.». Un fallo de red muestra el aviso de conexión con la opción de reintentar.
+- **US-36 (animales sin conexión):** sin red, el listado y la ficha se responden con la última copia guardada de cada estado, la búsqueda se aplica sobre esa copia, un aviso indica que se trata de datos guardados, y la copia se borra al cerrar la sesión.
+- **US-29 (código QR):** el código leído se consulta en `GET /api/v1/animals/qr/{code}`; un código válido abre la ficha del animal, uno desconocido muestra el aviso y las lecturas repetidas de la cámara no repiten la consulta.
+
+En el backend se agregó el endpoint `GET /api/v1/vet/clients/{clientId}/care` para US-45 (Pull Request #47). Su servicio de consulta se cubrió con `VeterinaryCareQueryServiceImplTest` (4 pruebas: cliente no asignado, cliente sin animales, animales sin atenciones y atenciones con el arete de cada animal), compilación en Java 21 y Checkstyle con 0 violaciones. La ejecución completa de `mvn verify` con PostgreSQL queda a cargo del pipeline de integración continua del Pull Request.
+
+Limitaciones: la lectura con la cámara de US-29 no se probó en un dispositivo físico (las pruebas reemplazan la cámara por un lector simulado), y los endpoints de clientes requieren que el UUID del veterinario se derive del identificador numérico del login hasta que el backend lo resuelva desde el token.
 
 ### Resumen de resultados
 
