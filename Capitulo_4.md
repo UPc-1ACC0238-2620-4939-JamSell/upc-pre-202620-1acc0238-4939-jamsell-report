@@ -1609,7 +1609,7 @@ Commits (sin contar merges) registrados en `develop` (en el Landing Page, en `ma
 | Raymundo Villarroel, Nadhim Abigail | 4 | 5 | 7 | Reportes, exportación en CSV, dispositivos IoT con lecturas paginadas, notificaciones, balance económico, navegación e idiomas y finanzas en la aplicación, y rediseño del Landing Page con la descarga del APK. |
 | **Total** | **25** | **15** | **7** | |
 
-Los analíticos muestran que el trabajo del Sprint 2 se concentró en dos frentes: los Web Services, donde se integraron los módulos de IAM, finanzas, reportes, notificaciones, IoT, ganado y sanidad, y la aplicación móvil, donde se implementaron las pantallas que consumen esos servicios. Al cierre del Sprint también se rediseñó el Landing Page publicado. La cantidad de commits no refleja por sí sola el tamaño del aporte, porque algunos integrantes agruparon su trabajo en commits más grandes y parte del código integrado en este Sprint se había escrito antes del 05/11/2026. Además, parte del trabajo de la aplicación permanece en ramas propias pendientes de integración (ver 4.2.2.4).
+Los analíticos muestran que el trabajo del Sprint 2 se concentró en dos frentes: los Web Services, donde se integraron los módulos de IAM, finanzas, reportes, notificaciones, IoT, ganado y sanidad, y la aplicación móvil, donde se implementaron las pantallas que consumen esos servicios. Al cierre del Sprint también se rediseñó el Landing Page publicado. La cantidad de commits no refleja por sí sola el tamaño del aporte, porque algunos integrantes agruparon su trabajo en commits más grandes y parte del código integrado en este Sprint se había escrito antes del 05/11/2026. Además, parte del trabajo de la aplicación permanece en ramas propias pendientes de integración.
 
 #### 3. Dificultades de coordinación y acciones realizadas
 
@@ -1624,6 +1624,313 @@ La principal dificultad fue que varias ramas de la aplicación modificaban los m
 ---
 
 ## 4.2.3. Sprint 3
+
+## 4.2.3.5. Testing Suite Evidence for Sprint Review
+
+Durante el Sprint 3 se ejecutaron pruebas automatizadas y de integración sobre los principales componentes desarrollados en Gethics. El objetivo fue verificar que las nuevas funcionalidades implementadas no generaran regresiones sobre las historias previamente integradas y que los contratos entre backend y aplicaciones móviles se mantuvieran consistentes.
+
+Las validaciones se realizaron principalmente sobre tres componentes del producto: backend, aplicación Android nativa y aplicación Flutter.
+
+### Backend
+
+La suite del backend fue ejecutada utilizando Java 21, Maven y PostgreSQL 16 como motor de base de datos real para las pruebas de persistencia.
+
+Al finalizar la implementación de US49, la línea base alcanzó los siguientes resultados:
+
+| Verificación | Resultado |
+| --- | --- |
+| Pruebas ejecutadas | 755 |
+| Pruebas aprobadas | 755 |
+| Pruebas fallidas | 0 |
+| Pruebas omitidas | 0 |
+| Motor de base de datos | PostgreSQL 16 |
+| `mvn verify` | BUILD SUCCESS |
+| Checkstyle | 0 violaciones |
+| Empaquetado JAR | Exitoso |
+
+Las pruebas incluyeron validaciones unitarias, de servicios, controladores REST y persistencia.
+
+Durante el Sprint 3 se incorporaron pruebas específicas para las siguientes funcionalidades:
+
+- US48: filtrado de lecturas IoT por rango de fechas.
+- US49: filtrado de reportes de ganado antes de exportar.
+- Validación de consistencia entre el reporte JSON y la exportación CSV.
+- Exclusión de movimientos financieros anulados.
+- Validación de parámetros REST y códigos HTTP.
+- Validación de documentación OpenAPI.
+
+En US48 se verificó que los parámetros `from` y `to` filtren las lecturas directamente en PostgreSQL y que se mantengan correctamente la paginación, el ordenamiento y el aislamiento entre dispositivos.
+
+En US49 se verificó que los parámetros `type` y `category` se apliquen tanto al reporte consultado como al archivo CSV generado.
+
+Asimismo, se incluyeron pruebas que confirman que los movimientos financieros anulados no afectan los totales de ingresos, egresos ni balance neto.
+
+> **Ejecución satisfactoria de la suite de pruebas del backend.**
+
+```md
+![Backend test suite](./images/backend-test-suite.png)
+```
+
+> **Maven Verify ejecutado correctamente con PostgreSQL.**
+
+```md
+![Backend Maven Verify](./images/backend-maven-verify.png)
+```
+
+### Validación de PostgreSQL
+
+Las pruebas de persistencia fueron ejecutadas utilizando una instancia real de PostgreSQL 16.
+
+Para evitar afectar la base utilizada durante el desarrollo, se empleó una base independiente denominada:
+
+```text
+gethics_test
+```
+
+La configuración utilizada permitió validar consultas JPA, Specifications, filtros y comportamiento de persistencia utilizando el mismo motor de base de datos previsto para el backend.
+
+Durante la validación también se identificó un problema en el pipeline de integración continua debido al agotamiento de conexiones disponibles en PostgreSQL:
+
+```text
+FATAL: sorry, too many clients already
+SQL State: 53300
+```
+
+El problema no correspondía a un fallo funcional de las historias desarrolladas. La suite de pruebas generaba múltiples contextos de Spring y cada pool HikariCP mantenía varias conexiones abiertas.
+
+El pico observado inicialmente se encontraba aproximadamente en:
+
+```text
+98 / 100 conexiones
+```
+
+Se ajustó la configuración utilizada durante las pruebas:
+
+```properties
+spring.datasource.hikari.minimum-idle=1
+spring.datasource.hikari.idle-timeout=10000
+```
+
+Después del ajuste, el pico de conexiones se redujo aproximadamente a:
+
+```text
+22 - 24 / 100 conexiones
+```
+
+La suite completa continuó ejecutándose correctamente con 755 pruebas aprobadas.
+
+### Aplicación Android
+
+La aplicación Android nativa fue validada mediante pruebas unitarias, pruebas instrumentadas, compilación del APK y análisis estático.
+
+La línea base final obtenida después de US49 fue:
+
+| Verificación | Resultado |
+| --- | --- |
+| Pruebas unitarias | 323 aprobadas |
+| Pruebas fallidas | 0 |
+| Pruebas omitidas | 0 |
+| Pruebas instrumentadas | 28 aprobadas |
+| `assembleDebug` | Exitoso |
+| `lintDebug` | 0 errores |
+| Emulador utilizado | Pixel_7_Pro AVD |
+
+Las pruebas instrumentadas fueron ejecutadas en el emulador Android `Pixel_7_Pro`.
+
+Las pruebas incorporadas durante el Sprint 3 cubrieron principalmente US48 y US49.
+
+#### Pruebas de US48
+
+Para US48 se verificó:
+
+- Consulta de lecturas sin filtros.
+- Consulta únicamente con fecha inicial.
+- Consulta únicamente con fecha final.
+- Consulta con ambas fechas.
+- Validación de rango invertido.
+- Aplicación y limpieza de filtros.
+- Conservación de filtros durante la paginación.
+- Scroll infinito.
+- Prevención de solicitudes duplicadas.
+- Manejo de respuestas obsoletas.
+- Estados de carga, vacío y error.
+
+También se verificó que el formato utilizado para enviar las fechas al backend sea:
+
+```text
+yyyy-MM-dd
+```
+
+y que las conversiones realizadas desde el `DatePicker` no generen desplazamientos de un día.
+
+#### Pruebas de US49
+
+Para US49 se verificó:
+
+- Selección del tipo de movimiento.
+- Selección de categoría.
+- Aplicación de filtros individuales.
+- Aplicación de filtros combinados.
+- Limpieza de filtros.
+- Diferencia entre filtros en edición y filtros aplicados.
+- Exportación utilizando exclusivamente los filtros aplicados.
+- Prevención de solicitudes duplicadas.
+- Manejo de respuestas obsoletas.
+- Estados de error y sin resultados.
+- Recursos de internacionalización en español e inglés.
+
+Una prueba específica verifica que la exportación CSV utilice exactamente los mismos parámetros que el reporte visible en pantalla.
+
+De esta manera se evita que un usuario modifique un filtro en la interfaz y exporte accidentalmente información diferente a la visualizada.
+
+> **Ejecución de pruebas unitarias Android.**
+
+```md
+![Android unit tests](./images/android-unit-tests.png)
+```
+
+> **Ejecución de pruebas instrumentadas en Pixel_7_Pro.**
+
+```md
+![Android instrumented tests](./images/android-instrumented-tests.png)
+```
+
+> **Compilación y validación estática de la aplicación Android.**
+
+```md
+![Android build and lint](./images/android-build-lint.png)
+```
+
+### Aplicación Flutter
+
+La aplicación Flutter correspondiente al flujo veterinario también fue validada mediante pruebas automatizadas y pruebas de integración.
+
+La última línea base registrada durante el desarrollo de las historias asignadas fue:
+
+| Verificación | Resultado |
+| --- | --- |
+| Pruebas unitarias y de widgets | 218 aprobadas |
+| Pruebas de integración | 2 aprobadas |
+| Pruebas fallidas | 0 |
+| Pruebas omitidas | 0 |
+| `flutter analyze` | Sin problemas |
+| APK debug | Compilación exitosa |
+
+Las pruebas cubrieron las historias sanitarias implementadas durante los diferentes sprints.
+
+Entre las principales validaciones realizadas se encuentran:
+
+- Registro de eventos sanitarios.
+- Consulta del calendario sanitario.
+- Historial clínico.
+- Cancelación de eventos programados.
+- Programación y aplicación de vacunas.
+- Componentes reutilizables de alertas por tendencias.
+- Registro de eventos sanitarios sin conexión.
+- Persistencia de operaciones pendientes.
+- Sincronización automática al recuperar conexión.
+- Reutilización de `clientRequestId`.
+- Prevención de registros duplicados.
+- Aislamiento de operaciones pendientes por usuario.
+
+Para US35 se utilizó SQLite mediante `sqflite` como almacenamiento persistente de las operaciones sanitarias pendientes.
+
+Las pruebas de integración verificaron el funcionamiento de SQLite y el monitoreo de conectividad dentro del emulador Android utilizado para Flutter.
+
+> **Ejecución de pruebas Flutter.**
+
+```md
+![Flutter test suite](./images/flutter-test-suite.png)
+```
+
+> **Evidencia de prueba offline de US35.**
+
+```md
+![Flutter US35 offline validation](./images/flutter-us35-offline.png)
+```
+
+### Resumen de resultados
+
+Los principales resultados obtenidos durante la validación de las funcionalidades desarrolladas son los siguientes:
+
+| Plataforma | Tipo de prueba | Resultado |
+| --- | --- | --- |
+| Backend | Suite automatizada | 755 aprobadas |
+| Backend | Maven Verify | BUILD SUCCESS |
+| Backend | Checkstyle | 0 violaciones |
+| Android | Unitarias | 323 aprobadas |
+| Android | Instrumentadas | 28 aprobadas |
+| Android | `assembleDebug` | Exitoso |
+| Android | `lintDebug` | 0 errores |
+| Flutter | Unitarias y widgets | 218 aprobadas |
+| Flutter | Integración | 2 aprobadas |
+| Flutter | Analyze | Sin problemas |
+| Flutter | APK debug | Exitoso |
+
+Tomando únicamente las líneas base finales registradas en cada repositorio, se dispone de evidencia de:
+
+```text
+755 pruebas backend
++ 323 pruebas unitarias Android
++ 28 pruebas instrumentadas Android
++ 218 pruebas Flutter
++ 2 pruebas de integración Flutter
+= 1326 ejecuciones de prueba aprobadas
+```
+
+Este valor representa la suma de las últimas líneas base registradas en cada componente y no corresponde a una única ejecución conjunta de todos los repositorios.
+
+### Limitaciones identificadas durante las pruebas
+
+Las pruebas también permitieron detectar algunas limitaciones que permanecen como deuda técnica del producto.
+
+#### Identidad y autorización
+
+El proyecto presenta actualmente una diferencia entre los identificadores utilizados en IAM y los UUID utilizados por otros bounded contexts.
+
+Como consecuencia, algunas funcionalidades Android continúan utilizando un `DEFAULT_OWNER_ID` de prueba.
+
+Esto afecta la validación de extremo a extremo de historias como US48 y US49, aunque no afecta la validación técnica de los filtros mediante pruebas automatizadas.
+
+#### Datos disponibles en staging
+
+El entorno de staging no dispone actualmente de suficientes lecturas IoT ni movimientos financieros asociados al propietario utilizado durante las pruebas.
+
+Por ello, algunos escenarios fueron comprobados utilizando:
+
+- PostgreSQL local real.
+- Servidores HTTP simulados.
+- Pruebas unitarias.
+- Pruebas instrumentadas.
+
+No se insertaron datos artificiales en staging únicamente para producir evidencias.
+
+#### Notificaciones push
+
+La infraestructura actual del backend no dispone de Firebase Cloud Messaging ni de almacenamiento de tokens de dispositivos.
+
+Por esta razón, la entrega push correspondiente a US13 no pudo ser validada como una notificación remota real.
+
+#### Alertas por tendencias
+
+US21 dispone de componentes reutilizables en Flutter, pero la generación automática de tendencias y la asociación legítima entre veterinarios y propietarios todavía presentan limitaciones en el backend.
+
+### Conclusión de las pruebas del Sprint 3
+
+Los resultados obtenidos permiten confirmar que las funcionalidades desarrolladas durante el Sprint 3 fueron verificadas mediante diferentes niveles de prueba, incluyendo pruebas unitarias, pruebas de integración, pruebas instrumentadas, validación de persistencia contra PostgreSQL real, compilación de aplicaciones móviles y análisis estático.
+
+La combinación de estas pruebas permitió detectar y corregir problemas funcionales y técnicos, entre ellos:
+
+- Inclusión incorrecta de movimientos financieros anulados.
+- Agotamiento de conexiones PostgreSQL durante el CI.
+- Solicitudes duplicadas durante la paginación.
+- Riesgos de respuestas obsoletas al cambiar filtros.
+- Posibles inconsistencias entre el reporte visible y el archivo exportado.
+- Riesgos de duplicación durante la sincronización offline.
+
+De esta manera, la suite de pruebas se utilizó no solo como mecanismo de validación final, sino también como parte activa del proceso de mejora de la calidad y estabilidad de Gethics durante el Sprint 3.
+
+---
 
 ### 4.2.3.6. Execution Evidence for Sprint Review
 
