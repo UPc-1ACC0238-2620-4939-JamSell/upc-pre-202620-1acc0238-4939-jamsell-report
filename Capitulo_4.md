@@ -1619,6 +1619,38 @@ La principal dificultad fue que varias ramas de la aplicación modificaban los m
 
 ## 4.2.3. Sprint 3
 
+### 4.2.3.2. Aspect Leaders and Collaborators
+
+**Responsable:** Luis Angel Pillaca Vidal
+
+Durante el Sprint 3, se definió una distribución de liderazgo técnico y funcional por aspectos para garantizar el cumplimiento de los criterios de aceptación, la consistencia de los contratos entre los Web Services y las aplicaciones móviles (Android y Flutter), y la correcta ejecución de las pruebas de integración y sincronización offline. La asignación de líderes y colaboradores se organiza mediante la matriz LACX presentada a continuación.
+
+| Aspecto / Módulo | Líder (L) | Colaboradores (C) | Responsabilidades Clave en el Sprint 3 |
+| :--- | :--- | :--- | :--- |
+| **Arquitectura y Sincronización Offline** | Luis Angel Pillaca Vidal | Mauricio Sebastian Castillo Yataco, Mateo Paolo Salazar Miranda | Coordinar la estrategia de reintentos y cola de sincronización offline (`US-40`), asegurar la coherencia de estados locales (Room / SQLite) con el backend y validar la resolución de conflictos tras reconexión. |
+| **Finanzas y Reportes Exportables** | Luis Angel Pillaca Vidal | Juan Jose Meza Huanacune | Liderar la lógica de filtrado financiero por tipo y rango de fechas (`US-41`), supervisar la integridad de los cálculos financieros y validar el filtrado previo a la exportación de reportes de ganado (`US-49`). |
+| **Gestión de Ganado y Trazabilidad** | Mauricio Sebastian Castillo Yataco | Mateo Paolo Salazar Miranda, Luis Angel Pillaca Vidal | Estandarizar los criterios de búsqueda, filtrado por código/estado (`US-42`) y vista de detalle completo de animales (`US-43`), manteniendo paridad entre el flujo del ganadero (Android) y veterinario (Flutter). |
+| **Gestión Veterinaria y Clientes (Flutter)** | Mateo Paolo Salazar Miranda | Mauricio Sebastian Castillo Yataco | Dirigir la implementación de las vistas de detalle de clientes asignados (`US-44`) y el historial cronológico de atenciones veterinarias (`US-45`), asegurando el manejo de estados vacíos y errores de red. |
+| **Sanidad Animal y Alertas Preventivas** | Nadhim Abigail Raymundo Villarroel | Luis Angel Pillaca Vidal, Mateo Paolo Salazar Miranda | Coordinar la visualización de alertas de eventos sanitarios próximos (`US-46`) y el flujo de reprogramación (`US-47`), integrando su persistencia con la cola de sincronización offline. |
+| **Monitoreo IoT y Telemetría** | Juan Jose Meza Huanacune | Luis Angel Pillaca Vidal | Supervisar los endpoints de consulta y filtrado de lecturas de dispositivos IoT por rango de fechas (`US-48`), asegurando tiempos de respuesta óptimos en los Web Services. |
+| **Control de Calidad, CI y GitFlow** | Luis Angel Pillaca Vidal | Todo el equipo | Verificar el cumplimiento de estándares de código (Checkstyle en backend), gestionar la integración de ramas `feature/US<número>-<descripción>` hacia `develop` y coordinar las evidencias de pruebas para el Sprint Review. |
+
+#### Matriz LACX - Sprint 3
+
+La siguiente matriz detalla el nivel de participación de cada integrante del equipo en los distintos frentes del proyecto durante el Sprint 3, bajo la nomenclatura **L** (Líder), **A** (Aprobador / Revisor técnico), **C** (Colaborador) y **X** (Sin participación directa en el módulo):
+
+| Aspecto / Frente de Trabajo | Luis Angel Pillaca Vidal | Mauricio Sebastian Castillo Yataco | Mateo Paolo Salazar Miranda | Nadhim Abigail Raymundo Villarroel | Juan Jose Meza Huanacune |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Finanzas y Movimientos (`US-41`)** | **L** | X | X | X | **C** |
+| **Sincronización Offline (`US-40`)** | **L** | **C** | **C** | **C** | X |
+| **Gestión de Ganado (`US-42`, `US-43`)** | **C** | **L** | **C** | X | X |
+| **Flujo Veterinario - Flutter (`US-44`, `US-45`)** | **A** | **C** | **L** | X | X |
+| **Sanidad y Alertas (`US-46`, `US-47`)** | **C** | X | **C** | **L** | X |
+| **IoT y Reportes (`US-48`, `US-49`)** | **C** | X | X | X | **L** |
+| **Integración `develop` y QA** | **L** | **C** | **C** | **C** | **C** |
+
+> **Leyenda:** **L** = Líder del aspecto | **A** = Aprobador / Revisión de integración | **C** = Colaborador en desarrollo o pruebas | **X** = No participa directamente.
+
 ### 4.2.3.3. Sprint Backlog 3
 
 **Responsable:** Mateo Paolo Salazar Miranda
@@ -2509,6 +2541,33 @@ Como resultado del Sprint 3, los servicios REST de Gethics permiten:
 - Validar las consultas y exportaciones contra PostgreSQL real.
 
 Estas mejoras amplían las capacidades de consulta y análisis del producto sin romper los contratos utilizados previamente por las aplicaciones móviles y proporcionan evidencia reproducible para la revisión técnica del Sprint 3.
+
+### 4.2.3.8. Software Deployment Evidence for Sprint Review
+
+**Responsable:** Luis Angel Pillaca Vidal
+
+Durante el Sprint 3, se verificó la coherencia de los entornos desplegados y la distribución de los entregables con respecto a la configuración definida en la sección **4.1.4. Software Deployment Configuration** y a los cambios incorporados en las historias de usuario (`US-40` a `US-49`). Dado que el foco del Sprint 3 estuvo en la sincronización offline, los filtros financieros/de reportes/IoT y las vistas del flujo veterinario en Flutter, el despliegue mantuvo la arquitectura de ambientes en la nube y verificó la disponibilidad de los servicios actualizados antes del Sprint Review.
+
+| Componente / Entregable | Plataforma / Servicio | Estado en Sprint 3 | Verificación y Coherencia con Sec. 4.1.4 |
+| :--- | :--- | :--- | :--- |
+| **Web Services (Backend)** | Render (Docker + perfil `prod`) | Operativo / Actualizado | Endpoints de sincronización por lotes (`US-40`), filtrado financiero (`US-41`), telemetría IoT (`US-48`) y reportes (`US-49`) desplegados y accesibles con Swagger UI / OpenAPI. |
+| **Base de Datos Relacional** | Supabase (PostgreSQL en la nube) | Operativo / Migrado | Esquema y migraciones aplicadas con Flyway manteniendo consistencia con los modelos de dominio y consultas de filtrado/reportes del Sprint 3. |
+| **Landing Page** | Vercel | Operativo / Sin cambios disruptivos | Mantiene la publicación en producción y el enlace de descarga actualizado hacia el APK de la aplicación móvil sin regresiones visuales ni funcionales. |
+| **Aplicación Móvil (Android / Flutter)** | GitHub Releases (APK) | Distribución verificada | Compilación y empaquetado de la versión vigente con integración de cola offline (`US-40`), filtros (`US-41`, `US-42`, `US-43`, `US-48`, `US-49`), alertas (`US-46`, `US-47`) y flujo veterinario (`US-44`, `US-45`). |
+
+#### Evidencia de Despliegue y Distribución
+
+1. **Web Services en Render y Base de Datos en Supabase:** Se comprobó que el servicio contenedorizado en Render levanta correctamente con el perfil `prod`, se conecta a PostgreSQL en Supabase mediante Flyway y expone los endpoints verificados en la documentación de servicios del Sprint 3.
+
+![Despliegue de Web Services en Render y conexión con Supabase](images/SupabaseFinal.png)
+
+2. **Landing Page en Vercel:** Se verificó que el sitio desplegado en Vercel permanece activo y coherente con los enlaces de distribución definidos en la sección `4.1.4`.
+
+![Estado de despliegue del Landing Page en Vercel en Sprint 3](images/LandingFinal.png)
+
+3. **Documentación interactiva en Swagger UI (Backend desplegado):** Se verificó que Swagger UI / OpenAPI expone de forma actualizada los contratos y parámetros de los servicios desplegados del Sprint 3 (incluyendo sincronización por lotes, filtros financieros, telemetría IoT y reportes).
+
+![Documentación interactiva de endpoints en Swagger UI del Sprint 3](images/SwagguerFinal.png)
 
 ### 4.2.3.9. Team Collaboration Insights during Sprint
 
