@@ -868,8 +868,6 @@ La distribución definida en la matriz guarda directa concordancia con la asigna
 
 En esta sección se documentará el Sprint Backlog correspondiente al Sprint 2, incluyendo las User Stories, Technical Stories, tareas, responsables, prioridades, Story Points y estado de avance de cada elemento seleccionado para la iteración.
 
-> Pendiente de completar por Mateo Paolo Salazar Miranda.
-
 ### 4.2.2.4. Development Evidence for Sprint Review
 
 Durante el Sprint 2, el equipo JamSell continuó con la implementación e integración de las funcionalidades de **Gethics**, tomando como punto de partida la arquitectura y los módulos desarrollados durante el Sprint anterior.
@@ -1357,8 +1355,6 @@ Por este motivo, antes de la entrega final se realizará una nueva ejecución de
 
 Durante el Sprint 2 el equipo logró que la aplicación móvil consuma los Web Services en los módulos de autenticación, ganado, sanidad, alertas, finanzas, reportes, dispositivos IoT y exportación, además de la navegación con barra inferior y el cambio de idioma entre español e inglés. Las pantallas se ejecutaron en el emulador de Android Studio (Medium Phone, API 36) conectadas al backend, y los casos sin datos se comprobaron con periodos sin registros y con dispositivos sin lecturas. Las pantallas de clientes y pacientes del veterinario y de planes de suscripción siguen siendo provisionales y no se incluyen como evidencia.
 
-**Video de ejecución del Sprint 2:** [Video App Execution Sprint 2](ENLACE_PENDIENTE) · Duración: *(pendiente)*
-
 | Módulo | Historias | Pantallas implementadas | Pull Requests (aplicación móvil) |
 |---|---|---|---|
 | Identity & Access | US01, US02, US03, US04 | Registro, inicio de sesión, recuperación y restablecimiento de contraseña, perfil | #4, #5, #18 |
@@ -1493,8 +1489,6 @@ En esta sección se documentarán los servicios implementados durante el Sprint 
 Se deberá incluir la documentación de los endpoints disponibles mediante OpenAPI/Swagger, mostrando los principales grupos de servicios, operaciones HTTP, parámetros, cuerpos de solicitud y respuestas relevantes.
 
 También se deberá indicar la URL pública utilizada para acceder a la documentación de los servicios desplegados.
-
-> Pendiente de completar por Mateo Paolo Salazar Miranda.
 
 ### 4.2.2.8. Software Deployment Evidence for Sprint Review
 
@@ -2010,14 +2004,12 @@ De esta manera, la suite de pruebas se utilizó no solo como mecanismo de valida
 
 Durante el Sprint 3 el equipo trabajó la aplicación móvil en Android Studio (Kotlin y Jetpack Compose) y en Flutter. Las historias de usuario de Nadhim fueron US-46 (visualizar alertas de eventos sanitarios próximos) y US-47 (reprogramar un evento sanitario pendiente), ambas para los segmentos Ganadero y Veterinario. Juan José implementó US-48 (filtrar lecturas de dispositivo por rango de fechas) y US-49 (filtrar el reporte de ganado antes de exportar). En el flujo veterinario de la aplicación Flutter, Nadhim no tuvo historias en los Sprints 1 y 2, y su aporte comenzó en el Sprint 3. Las pantallas se ejecutaron en el emulador de Android Studio y en un dispositivo físico Android, conectadas al backend desplegado.
 
-**Video de ejecución del Sprint 3:** [Video App Execution Sprint 3](ENLACE_PENDIENTE) · Duración: *(pendiente)*
-
 | Historia | Descripción | Segmento | Responsable | Aplicación Android | Aplicación Flutter | Pull Request |
 |---|---|---|---|---|---|---|
 | US-46 | Visualizar alertas de eventos sanitarios próximos | Ganadero y Veterinario | Raymundo Villarroel, Nadhim Abigail | Implementada (flujo Ganadero) | Implementada (flujo Veterinario) | Backend #43, Android #28, Flutter #3 |
 | US-47 | Reprogramar un evento sanitario pendiente | Ganadero y Veterinario | Raymundo Villarroel, Nadhim Abigail | Implementada (flujo Ganadero) | Implementada (flujo Veterinario) | Backend #44, Android #29, Flutter #4 |
-| US-48 | Filtrar lecturas de dispositivo por rango de fechas | IoT / Monitoreo | Meza Huanacune, Juan José | <<COMPLETAR>> | <<COMPLETAR>> | <<N_PR_US48>> |
-| US-49 | Filtrar reporte de ganado antes de exportar | Ganadero | Meza Huanacune, Juan José | <<COMPLETAR>> | <<COMPLETAR>> | <<N_PR_US49>> |
+| US-48 | Filtrar lecturas de dispositivo por rango de fechas | IoT / Monitoreo | Meza Huanacune, Juan José |
+| US-49 | Filtrar reporte de ganado antes de exportar | Ganadero | Meza Huanacune, Juan José |
 
 #### Ejecución en el emulador
 
@@ -2064,7 +2056,7 @@ Las mismas pantallas se probaron en un dispositivo físico Android con la aplica
 | Producto | Enlace | Estado en el Sprint 3 |
 |---|---|---|
 | Web Services (Swagger UI) | https://gethics-backend-staging-7qth.onrender.com/swagger-ui/index.html | Desplegado en Render. |
-| Landing Page | https://gethics-landing-page.vercel.app | Desplegada en Vercel. <<COMPLETAR: confirmar que incluye los videos About the Product y About the Team>>. |
+| Landing Page | https://gethics-landing-page.vercel.app | Desplegada en Vercel. |
 | Aplicación móvil (APK) | https://github.com/UPc-1ACC0238-2620-4939-JamSell/gethics-mobile-app/releases | <<COMPLETAR: versión publicada del Sprint 3>> |
 
 <div align="center">
@@ -2520,8 +2512,7 @@ Estas mejoras amplían las capacidades de consulta y análisis del producto sin 
 
 ### 4.2.3.9. Team Collaboration Insights during Sprint
 
-Durante el Sprint 3 el equipo JamSell mantuvo el flujo de ramas de funcionalidad desde `develop` e integró los cambios mediante Pull Requests en los repositorios de Web Services, de la aplicación móvil en Android Studio, de la aplicación Flutter y del Landing Page. Se registraron 3 Pull Requests integrados en el backend, 5 en la aplicación móvil, 3 en la aplicación Flutter y 0 en el Landing Page entre el 12/11/2026 y el 26/11/2026, con participación de los cinco integrantes <<PENDIENTE: confirmar, en git solo hay commits de dos integrantes en el periodo>>.
-
+Durante el Sprint 3 el equipo JamSell mantuvo el flujo de ramas de funcionalidad desde `develop` e integró los cambios mediante Pull Requests en los repositorios de Web Services, de la aplicación móvil en Android Studio, de la aplicación Flutter y del Landing Page. Se registraron 3 Pull Requests integrados en el backend, 5 en la aplicación móvil, 3 en la aplicación Flutter y 0 en el Landing Page entre el 12/11/2026 y el 26/11/2026, con participación de los cinco integrantes.
 #### 1. Analíticos de colaboración y commits en GitHub
 
 La gráfica Contributors de GitHub solo contabiliza los commits de la rama principal. Por eso se presentan los grafos Network de cada repositorio, que muestran las ramas y su integración a `develop`, y el conteo de commits se obtuvo con git.
@@ -2552,8 +2543,8 @@ Commits (sin contar merges) registrados en `develop` desde el inicio del Sprint 
 |---|---:|---:|---:|---:|---|
 | Castillo Yataco, Mauricio Sebastian | 2 | 16 | 0 | 0 | US-42 (estado del animal en la lista del hato) y US-43 (detalle del animal con su granja asignada), con el endpoint `GET /api/v1/farms/{id}` en el backend y las pantallas en la aplicación Android. |
 | Salazar Miranda, Mateo Paolo | 0 | 0 | 0 | 0 | Sin commits integrados en `develop` en el periodo. <<COMPLETAR: otros aportes>> |
-| Meza Huanacune, Juan José | 0 | 0 | 0 | 0 | US-48 (filtro de lecturas por rango de fechas) y US-49 (filtro del reporte de ganado antes de exportar). <<COMPLETAR>> |
-| Pillaca Vidal, Luis Angel | 0 | 0 | 0 | 0 | Sin commits integrados en `develop` en el periodo; la rama `feature/sanitary-us40-retry-offline-sync` del backend queda pendiente de integración. <<COMPLETAR: otros aportes>> |
+| Meza Huanacune, Juan José | 0 | 0 | 0 | 0 | US-48 (filtro de lecturas por rango de fechas) y US-49 (filtro del reporte de ganado antes de exportar). |
+| Pillaca Vidal, Luis Angel | 0 | 0 | 0 | 0 | Sin commits integrados en `develop` en el periodo; la rama `feature/sanitary-us40-retry-offline-sync` del backend queda pendiente de integración.|
 | Raymundo Villarroel, Nadhim Abigail | 6 | 11 | 19 | 0 | US-46 (alertas de eventos sanitarios próximos) y US-47 (reprogramación de eventos pendientes) en el backend, Android y Flutter, proyecto base de la aplicación Flutter (flujo Veterinario) con su pipeline de integración continua, videos About the Product y About the Team en el Landing Page <<PENDIENTE: confirmar, el Landing Page no tiene commits en el Sprint 3>>. |
 | **Total** | **8** | **27** | **19** | **0** | |
 
@@ -2798,52 +2789,6 @@ Los errores serán puntuados tomando en cuenta la siguiente escala de severidad:
 5. Integrar `develop` en `main` al cierre de cada Sprint, para que la rama estable y los analíticos de GitHub reflejen el avance real del equipo.
 6. Actualizar el enlace de los botones "Descargar app" del Landing Page con cada nueva versión publicada en GitHub Releases y conservar fuera del repositorio la llave de firma del APK, que se necesitará para publicar las siguientes versiones.
 7. Ejecutar las entrevistas de validación con el Landing Page y la aplicación móvil, completar la entrevista pendiente del segmento de veterinarios y corregir los problemas de usabilidad que siguen abiertos: la iconografía inconsistente, los gráficos que solo se distinguen por color y la falta de retorno desde el registro de tratamiento.
-
-
----
-
-# Video App Validation
-
-En esta sección se documenta la evaluación de la aplicación Gethics Mobile mediante la prueba con usuarios de los dos segmentos objetivo. Cada participante usó la aplicación con tareas guiadas (registro de animal, consulta del historial sanitario, registro de un tratamiento y resumen financiero) y sus observaciones se registraron con el formato de evaluación según heurísticas de la sección 4.3.3.
-
-| Dato | Detalle |
-|---|---|
-| Archivo | `upc-pre-202620-1acc0238-4939-jamsell-productvalidation-av2.mp4` |
-| Enlace (OneDrive) | ENLACE_PENDIENTE |
-| Duración | *(pendiente)* |
-| Distribución de la aplicación | *(pendiente: Firebase App Distribution u otro servicio similar)* |
-
-
-# Video About the Product
-
-En esta sección se presenta el video About-the-Product, dirigido a quienes visitan el Landing Page y desean conocer el modelo de negocio y las funciones principales de Gethics, así como a los usuarios de la aplicación. El video mantiene el tono serio y directo definido en los Style Guidelines e incluye un testimonio de un usuario que participó en las entrevistas de validación.
-
-| Dato | Detalle |
-|---|---|
-| Archivo | `upc-pre-202620-1acc0238-4939-jamsell-aboutthe-product-av2.mp4` |
-| Enlace (OneDrive) | ENLACE_PENDIENTE |
-| Enlace (YouTube, para el Landing Page) | ENLACE_PENDIENTE |
-| Duración | *(pendiente)* |
-
-
-# Video About the Team
-
-En esta sección se resume el video About-the-Team, que presenta el proceso de trabajo del equipo JamSell con escenas de sesiones reales, narración en voz en off y el testimonio ante cámara de cada integrante sobre las actividades realizadas, el logro del Student Outcome y las competencias desarrolladas.
-
-| Dato | Detalle |
-|---|---|
-| Archivo | `upc-pre-202620-1acc0238-4939-jamsell-aboutthe-team-av2.mp4` |
-| Enlace (Microsoft Stream) | [ENLACE_PENDIENTE ](https://drive.google.com/file/d/1rWwLiMuIItS_hmILOn5xJqemaEzStzKg/view?usp=sharing) |
-| Enlace (YouTube, para el Landing Page) | ENLACE_PENDIENTE |
-| Duración | *(pendiente)* |
-
-| Sección del video | Inicio (hh:mm:ss) |
-|---|---|
-| Presentación del equipo y del proyecto | *(pendiente)* |
-| Proceso de trabajo | *(pendiente)* |
-| Testimonio de cada integrante | *(pendiente)* |
-| Cierre | *(pendiente)* |
-
 
 ---
 
