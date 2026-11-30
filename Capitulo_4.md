@@ -1619,6 +1619,43 @@ La principal dificultad fue que varias ramas de la aplicación modificaban los m
 
 ## 4.2.3. Sprint 3
 
+### 4.2.3.1. Sprint Planning 3
+
+El Sprint Planning correspondiente al Sprint 3 se realizó con la participación de todos los integrantes de JamSell. Durante la reunión se revisó el Product Backlog, se asignaron dos User Stories a cada integrante para el TB2 y se definió en qué aplicación se implementaría cada una: el flujo del ganadero en la aplicación Android (Kotlin y Jetpack Compose) y el flujo del veterinario en la nueva aplicación Flutter. Las historias de dispositivos IoT y reportes se implementaron principalmente en los Web Services.
+
+La planificación permitió establecer el objetivo del Sprint y la capacidad de trabajo del equipo en Story Points, tomando como referencia el trabajo realizado durante el Sprint 2. Las historias fueron cargadas en el tablero de Trello en la lista **Sprint 3**.
+
+A continuación, se presenta el resumen del Sprint Planning Meeting.
+
+| Sprint Planning Background | Detalle |
+|---|---|
+| **Sprint #** | Sprint 3 |
+| **Date** | 24/11/2026 |
+| **Time** | 6:00 p. m. |
+| **Meeting Duration** | Aproximadamente 12 minutos |
+| **Location** | Reunión virtual mediante Discord |
+| **Prepared By** | Castillo Yataco, Mauricio Sebastian |
+| **Attendees (to planning meeting)** | Mauricio Sebastian Castillo Yataco / Mateo Paolo Salazar Miranda / Juan Jose Meza Huanacune / Luis Angel Pillaca Vidal / Nadhim Abigail Raymundo Villarroel |
+| **Sprint 2 Review Summary** | Durante el Sprint 2 la aplicación móvil quedó conectada con los Web Services en los módulos de autenticación, ganado, sanidad, alertas, finanzas, reportes, dispositivos IoT y exportación en CSV, y se publicó la versión v1.0.0 del APK en GitHub Releases. Quedaron pendientes de integración las pantallas de identificación con código QR, venta, edición de granja y consulta de animales sin conexión (US-29, US-30, US-32 y US-36), la protección de los endpoints con JWT (TS08), el cierre de sesión (US-38) y el ajuste de pruebas de US-19. |
+| **Sprint 2 Retrospective Summary** | El equipo identificó que varias ramas de la aplicación modificaban los mismos archivos compartidos (`AppContainer`, `Routes`, `GethicsNavHost` y `strings.xml`), lo que generaba conflictos al integrar. Se acordó mantener una rama por historia de usuario, actualizar `develop` antes de iniciar cada rama, realizar commits pequeños con un solo cambio cada uno y continuar integrando mediante Pull Requests. También se acordó iniciar la aplicación Flutter para el flujo del veterinario, manteniendo la aplicación Android para el flujo del ganadero. |
+| **Sprint Goal & User Stories** | Durante el Sprint 3 se planificó el desarrollo de diez User Stories (US-40 a US-49), dos por integrante, orientadas a la sincronización de eventos sanitarios sin conexión, los filtros de movimientos financieros, animales, lecturas IoT y reportes, el detalle de animales y de clientes asignados, el historial de atenciones, las alertas de eventos sanitarios próximos y su reprogramación. |
+| **Sprint 3 Goal** | Ampliar las funcionalidades de consulta y seguimiento de Gethics con filtros, vistas de detalle, alertas y reprogramación de eventos sanitarios, y reforzar la sincronización sin conexión, tanto en la aplicación Android como en la aplicación Flutter, integrándolas con los Web Services desplegados. |
+| **Sprint 3 Velocity** | El Sprint 3 toma como referencia el trabajo realizado durante el Sprint 2. Como capacidad planificada se consideran 29 Story Points, distribuidos de forma equilibrada entre los cinco integrantes. |
+| **Sum of Story Points** | 29 Story Points |
+
+La carga del Sprint se distribuyó considerando entre 5 y 6 Story Points por integrante, con las estimaciones registradas en Trello:
+
+| Integrante | User Stories | Story Points |
+|---|---|---:|
+| Luis Angel Pillaca Vidal | US-40 (3 SP), US-41 (3 SP) | 6 |
+| Mauricio Sebastian Castillo Yataco | US-42 (3 SP), US-43 (2 SP) | 5 |
+| Mateo Paolo Salazar Miranda | US-44 (3 SP), US-45 (3 SP) | 6 |
+| Nadhim Abigail Raymundo Villarroel | US-46 (3 SP), US-47 (3 SP) | 6 |
+| Juan Jose Meza Huanacune | US-48 (3 SP), US-49 (3 SP) | 6 |
+| **Total** | **10 User Stories** | **29** |
+
+El detalle de cada historia, sus tareas y su asignación se presenta en la sección **4.2.3.3. Sprint Backlog 3**.
+
 ### 4.2.3.2. Aspect Leaders and Collaborators
 
 **Responsable:** Luis Angel Pillaca Vidal
@@ -1698,6 +1735,120 @@ Ambas historias pertenecen a la épica **EPIC-07 — Gestión Veterinaria y Clie
 **US-45 · Consultar historial de atenciones por cliente.** Permite que el veterinario revise el historial cronológico de atenciones realizadas a los animales de un cliente asignado. Criterios de aceptación: (1) las atenciones se muestran ordenadas por fecha con su diagnóstico o detalle principal; (2) si el cliente no tiene atenciones registradas, se muestra un mensaje indicando que no hay atenciones previas.
 
 Además de US-44 y US-45, Mateo mantiene en la aplicación Flutter las historias del flujo veterinario que le corresponden de los Sprints anteriores: **US06** (listar y buscar animales, cubierta por el listado de la pestaña Animales), **US-29** (identificar un animal con código QR) y **US-36** (consultar los animales sin conexión).
+
+### 4.2.3.4. Development Evidence for Sprint Review
+
+Durante el Sprint 3 el equipo JamSell mantuvo la estrategia GitFlow definida en la sección 4.1.2: cada historia se desarrolló en una rama `feature/...` creada a partir de `develop` y se integró mediante Pull Request. El trabajo se distribuyó en tres repositorios: `gethics-backend` (Web Services), `gethics-mobile-app` (aplicación Android en Kotlin y Jetpack Compose) y `gethics-flutter-app` (aplicación Flutter del flujo veterinario). Las evidencias corresponden al periodo comprendido entre el 25/11/2026 y el 30/11/2026, y se obtuvieron del historial de commits y de los Pull Requests de cada repositorio. Los commits se identifican con su hash abreviado de GitHub.
+
+#### Web Services / Backend
+
+En el backend se agregaron los endpoints que consumen las nuevas pantallas, manteniendo la arquitectura Domain-Driven Design y los bounded contexts del proyecto. Las historias US-42 y US-44 reutilizan endpoints que ya existían (listado de animales y consulta de clientes asignados), por lo que no requirieron cambios en el backend.
+
+| Historia | Descripción | Autor | Rama | Commits | Pull Request | Integración |
+|---|---|---|---|---|---|---|
+| US-43 | Consulta de una granja por identificador (`GET /api/v1/farms/{id}`), usada para mostrar la granja asignada en el detalle del animal | Mauricio Castillo | `feature/US-43-get-farm-by-id` | `5679b96`, `42bc6dc` | #41 | 25/11/2026 |
+| US-46 | Consulta de eventos sanitarios próximos (`GET /api/v1/sanitary-events/upcoming`) | Nadhim Abigail Raymundo Villarroel | `feature/US-46-alertas-eventos-proximos` | `8d260cf`, `6c84c23`, `56c7701` | #43 | 26/11/2026 |
+| US-47 | Reprogramación de un evento sanitario pendiente (`POST /api/v1/animals/{animalId}/sanitary-events/{eventId}/reschedule`) | Nadhim Abigail Raymundo Villarroel | `feature/US-47-reprogramar-evento-sanitario` | `bc3cabd`, `7478fea`, `fc8f3a0` | #44 | 26/11/2026 |
+| US-48 | Filtro de lecturas de dispositivo por rango de fechas | Juan José Meza Huanacune | `feature/US48-filter-iot-readings` | `32cf524` | #45 | 27/11/2026 |
+| US-49 | Filtros para exportar el reporte del ganado, exclusión de movimientos anulados de los reportes y ajuste de las conexiones de la base de datos de pruebas en el pipeline de CI | Juan José Meza Huanacune | `feature/US49-filter-livestock-reports` | `ba8a705`, `0d33394`, `4e24604` | #46 | 28/11/2026 |
+| US-45 | Historial de atenciones por cliente (`GET /api/v1/vet/clients/{clientId}/care`) | Mateo Paolo Salazar Miranda | `feature/US-45-client-care-history` | `fc122a6`, `6b101ff`, `7750abc`, `82db2ab` | #47 | 28/11/2026 |
+| US-40 | Endpoint de sincronización por lotes de eventos sanitarios registrados sin conexión y ajuste de las pruebas de venta con el `Clock` compartido. El Pull Request #48 se revirtió en el #49 (commit `550e3b8`) y la funcionalidad se reintegró en el #51 | Luis Angel Pillaca Vidal | `feature/US40-sanitary-offline-retry` | `0ff05db`, `0917c09` | #48, #49, #51 | 29/11/2026 |
+| US-41 | Filtro de movimientos financieros por tipo, estado y rango de fechas | Luis Angel Pillaca Vidal | `feature/US41-finance-movements-filter` | `96670e6` | #52 | 29/11/2026 |
+
+<div align="center">
+  <p><b>Figura 4.X.</b> Historial de commits de la rama develop — gethics-backend (Sprint 3).</p>
+  <img src="images/sprint3-backend-commits.png" alt="Commits del backend, Sprint 3" width="800">
+  <p><i><b>Fuente:</b> GitHub, repositorio gethics-backend.</i></p>
+</div>
+
+<div align="center">
+  <p><b>Figura 4.X.</b> Pull Requests del Sprint 3 — gethics-backend.</p>
+  <img src="images/sprint3-backend-pull-requests.png" alt="Pull Requests del backend, Sprint 3" width="800">
+  <p><i><b>Fuente:</b> GitHub, repositorio gethics-backend.</i></p>
+</div>
+
+#### Aplicación móvil Android (Kotlin y Jetpack Compose)
+
+En la aplicación Android se implementó el flujo del ganadero, manteniendo la arquitectura MVVM con Repository y los textos en español e inglés. Cada historia incluye pruebas unitarias de sus ViewModels y repositorios.
+
+| Historia | Descripción | Autor | Rama | Commits | Pull Request | Integración |
+|---|---|---|---|---|---|---|
+| US-42 | Estado del animal en el listado del hato: mapeo seguro del estado recibido del backend (`AnimalStatus.fromName`), función `animalStatusText`, etiqueta de estado en cada tarjeta y textos ES / EN, con pruebas unitarias | Mauricio Castillo | `feature/US-42-filtrar-animales` | `29365df`, `7debec3`, `e3de069`, `58e37c4`, `d102ca4`, `e31f5e9` | #25 | 25/11/2026 |
+| US-43 | Estado del animal en la pantalla de detalle | Mauricio Castillo | `feature/US-43-detalle-animal` | `49558f2` | #26 | 25/11/2026 |
+| US-43 | Granja asignada en el detalle del animal: `FarmService`, `FarmRepository`, provisión en `AppContainer`, carga en `AnimalDetailViewModel`, textos ES / EN y pruebas unitarias | Mauricio Castillo | `feature/us43-View-full-details-for-an-animal` | `4593936`, `04367fa`, `104b716`, `b62324a`, `dbe9f7d`, `154a0ca`, `bec51ea`, `d15dc35`, `9801d8e` | #27 | 25/11/2026 |
+| US-46 | Pantalla de eventos sanitarios próximos con indicadores de urgencia, acceso desde el calendario sanitario, textos ES / EN y pruebas de `UpcomingEventsViewModel` | Nadhim Abigail Raymundo Villarroel | `feature/US-46-alertas-eventos-proximos` | `f09da0b`, `ada3e8a`, `0a78329`, `bf35c2c`, `e2e4626`, `568f8c0` | #28 | 26/11/2026 |
+| US-47 | Reprogramación de eventos pendientes desde el calendario sanitario, textos ES / EN y pruebas de `SanitaryCalendarViewModel` | Nadhim Abigail Raymundo Villarroel | `feature/US-47-reprogramar-evento-sanitario` | `cb962d2`, `aaeb3d9`, `9905f2e`, `171c955`, `258b0f7` | #29 | 26/11/2026 |
+| US-48 | Filtro de lecturas del dispositivo por rango de fechas | Juan José Meza Huanacune | `feature/US48-filter-iot-readings` | `68442f2` | #30 | 27/11/2026 |
+| US-49 | Filtros del reporte del ganado antes de exportar | Juan José Meza Huanacune | `feature/US49-filter-livestock-reports` | `87548a4` | #31 | 28/11/2026 |
+| US-29, US-30, US-32, US-36 (historias del Sprint 2) | Pantallas de venta, escaneo de código QR y edición de granja, y consulta de animales sin conexión | Salazar Miranda, Mateo Paolo | `feature/US29-US30-US32-US36-app-animales` | `431f91a`, `2a90ba7`, `902a6e5`, `d33d333`, `9e69ee4` | #32 | 29/11/2026 |
+| US-40 | Sincronización de la cola sin conexión por lotes, con reintento de las operaciones fallidas, botón de reintento y estado de la cola en el calendario sanitario | Luis Angel Pillaca Vidal | `feature/US40-retry-offline-sync-app` | `6496e5c`, `b064638`, `44e9dc9` | #33 | 30/11/2026 |
+| US-41 | Filtro de movimientos financieros por tipo, estado y rango de fechas | Luis Angel Pillaca Vidal | `feature/US41-finance-filters` | `3b976db` | #34 | 30/11/2026 |
+
+<div align="center">
+  <p><b>Figura 4.X.</b> Pull Requests del Sprint 3 — gethics-mobile-app.</p>
+  <img src="images/sprint3-app-pull-requests.png" alt="Pull Requests de la app Android, Sprint 3" width="800">
+  <p><i><b>Fuente:</b> GitHub, repositorio gethics-mobile-app.</i></p>
+</div>
+
+#### Aplicación Flutter (flujo veterinario)
+
+En el Sprint 3 se creó el repositorio `gethics-flutter-app` para el flujo del veterinario. El proyecto base incluye el cliente de la API, el almacenamiento de la sesión, el tema, los textos en español e inglés, el inicio de sesión, la pantalla de inicio del veterinario con navegación inferior, las pruebas iniciales y un pipeline de integración continua que ejecuta `flutter analyze` y `flutter test` en GitHub Actions. Sobre esa base, cada integrante portó o implementó las historias del flujo veterinario que le correspondían.
+
+| Historia | Descripción | Autor | Rama | Commits | Pull Request | Integración |
+|---|---|---|---|---|---|---|
+| Base | Proyecto Flutter para Android e iOS: cliente de la API, sesión, tema, textos ES / EN, inicio de sesión, inicio del veterinario con navegación inferior, pruebas, CI y documentación | Nadhim Abigail Raymundo Villarroel | `feature/flutter-base-project` | `2e738ff`, `c488a40`, `c7e43ae`, `7df3c2d`, `de94337`, `f0095da`, `5a0b4c5`, `152b994` | #1 | 26/11/2026 |
+| US-46 | Eventos sanitarios próximos con indicadores de urgencia en la pestaña de calendario, textos ES / EN y pruebas | Nadhim Abigail Raymundo Villarroel | `feature/US-46-alertas-eventos-proximos-veterinario` | `d250c2f`, `6556b27`, `1a72393`, `7f223a2`, `e7033f2`, `eb74f86` | #3 | 26/11/2026 |
+| US-47 | Reprogramación de un evento sanitario pendiente mediante un diálogo, textos ES / EN y pruebas | Nadhim Abigail Raymundo Villarroel | `feature/US-47-reprogramar-evento-sanitario-veterinario` | `733c68d`, `c5037b5`, `db8a75c`, `5e71a48` | #4 | 26/11/2026 |
+| US11 | Registro de evento sanitario del veterinario | Juan José Meza Huanacune | `feature/US11-flutter-sanitary-event` | `c838a01` | #5 | 27/11/2026 |
+| US14 | Historial clínico del veterinario | Juan José Meza Huanacune | `feature/US14-flutter-clinical-history` | `706fe1b` | #6 | 27/11/2026 |
+| US12 | Calendario sanitario mensual | Juan José Meza Huanacune | `feature/US12-flutter-sanitary-calendar` | `0b45921` | #7 | 27/11/2026 |
+| US-42, US-43 | Pestaña Animales del veterinario con listado, búsqueda, filtro por estado y detalle del animal (ver detalle en la siguiente subsección) | Mauricio Castillo | `feature/US-42-US-43-animales` | `ac4fccc`, `5a23a4e`, `6c740c4`, `49ce65c`, `18da29c`, `60ed846`, `9aed5c4`, `b03294d`, `fce7066`, `f58e1d3`, `1c20045`, `4826313`, `d58118e`, `7a248c4`, `d24d902`, `f8c3cf7`, `f66d121`, `bf4d9ee` | #8 | 27/11/2026 |
+| US33 | Cancelación de eventos sanitarios | Juan José Meza Huanacune | `feature/US33-flutter-cancel-sanitary-event` | `b4401d3` | #9 | 27/11/2026 |
+| US13 | Programación y cumplimiento de vacunaciones | Juan José Meza Huanacune | `feature/US13-flutter-vaccination-reminders` | `f3d3055` | #10 | 27/11/2026 |
+| US21 | Base de alertas por tendencias del veterinario | Juan José Meza Huanacune | `feature/US21-flutter-trend-alerts` | `5735113` | #11 | 27/11/2026 |
+| US35 | Sincronización de eventos sanitarios sin conexión | Juan José Meza Huanacune | `feature/US35-flutter-sanitary-offline-sync` | `3083e7b` | #12 | 27/11/2026 |
+| US-44 | Lista de clientes asignados y detalle del cliente, con repositorio veterinario, textos ES / EN y pruebas | Mateo Paolo Salazar Miranda | `feature/US-44-detalle-cliente-asignado` | `20c77f2`, `fe3867f`, `9ad4231`, `a8b0d82`, `a74fc77` | #13 | 28/11/2026 |
+| US-45 | Historial de atenciones por cliente, accesible desde el detalle del cliente, con textos ES / EN y pruebas | Mateo Paolo Salazar Miranda | `feature/US-45-historial-atenciones-cliente` | `2cda6cc`, `6b52eb1`, `096065b`, `5be98e1` | #14 | 28/11/2026 |
+| US-36 | Consulta de animales sin conexión: último listado guardado en el dispositivo y aviso del modo sin conexión | Mateo Paolo Salazar Miranda | `feature/US-36-animales-sin-conexion` | `7addef9`, `2d610e8`, `73b4408`, `fe2aeda`, `7a46090` | #15 | 28/11/2026 |
+| US-29 | Identificación de un animal con código QR: dependencia del escáner, permisos de cámara, página de escaneo y pruebas | Mateo Paolo Salazar Miranda | `feature/US-29-identificar-animal-qr` | `0f14ab1`, `1b954ec`, `e21debd`, `6860abd`, `26ffced`, `73e131c` | #16 | 28/11/2026 |
+| US-40 | Tarjeta de reintento de sincronización en el calendario sanitario del veterinario | Luis Angel Pillaca Vidal | `feature/US40-retry-offline-sync-vet` | `84bd410` | #17 | 30/11/2026 |
+
+<div align="center">
+  <p><b>Figura 4.X.</b> Historial de commits de la rama develop — gethics-flutter-app (Sprint 3).</p>
+  <img src="images/sprint3-flutter-commits.png" alt="Commits de la app Flutter, Sprint 3" width="800">
+  <p><i><b>Fuente:</b> GitHub, repositorio gethics-flutter-app.</i></p>
+</div>
+
+<div align="center">
+  <p><b>Figura 4.X.</b> Pull Requests del Sprint 3 — gethics-flutter-app.</p>
+  <img src="images/sprint3-flutter-pull-requests.png" alt="Pull Requests de la app Flutter, Sprint 3" width="800">
+  <p><i><b>Fuente:</b> GitHub, repositorio gethics-flutter-app.</i></p>
+</div>
+
+#### Detalle de US-43: consultar el detalle completo de un animal
+
+La historia US-43 permite visualizar la ficha detallada de un animal con sus datos generales, su estado actual, la granja asignada y el acceso a su historial clínico. Se implementó en los tres repositorios, de modo que el ganadero (Android) y el veterinario (Flutter) consultan la misma información.
+
+| Producto | Aporte | Commits | Pull Request |
+|---|---|---|---|
+| Web Services | Endpoint `GET /api/v1/farms/{id}` para obtener la granja del animal, con sus pruebas | `5679b96`, `42bc6dc` | #41 |
+| Aplicación Android | Estado del animal en el detalle y en las tarjetas del listado (`AnimalStatus.fromName` y `animalStatusText`) | `29365df`, `7debec3`, `e3de069`, `58e37c4`, `d102ca4`, `e31f5e9`, `49558f2` | #25, #26 |
+| Aplicación Android | Granja asignada en el detalle: `FarmService`, `FarmRepository`, `AppContainer` y `AnimalDetailViewModel` | `4593936`, `04367fa`, `104b716`, `b62324a`, `dbe9f7d`, `154a0ca`, `bec51ea`, `d15dc35`, `9801d8e` | #27 |
+| Aplicación Flutter | Modelos `Animal` y `Farm`, `LivestockRepository`, `AnimalDetailViewModel` y página de detalle con granja, estado y enlace al historial clínico | `ac4fccc`, `5a23a4e`, `4826313`, `d58118e`, `7a248c4` | #8 |
+
+El detalle del animal maneja los casos de animal inexistente o falla de red mostrando un mensaje de error con la opción de reintentar, y los textos de las pantallas están disponibles en español e inglés.
+
+#### Aporte móvil por integrante
+
+Todos los integrantes aportaron código a la aplicación móvil durante el Sprint 3, en la aplicación Android, en la aplicación Flutter o en ambas:
+
+| Integrante | Aplicación Android | Aplicación Flutter |
+|---|---|---|
+| Pillaca Vidal, Luis Angel | US-40 (#33) y US-41 (#34) | US-40 (#17) |
+| Castillo Yataco, Mauricio Sebastian | US-42 (#25) y US-43 (#26, #27) | US-42 y US-43 (#8) |
+| Salazar Miranda, Mateo Paolo | US-29, US-30, US-32 y US-36 (#32) | US-44 (#13), US-45 (#14), US-36 (#15) y US-29 (#16) |
+| Raymundo Villarroel, Nadhim Abigail | US-46 (#28) y US-47 (#29) | Proyecto base (#1), US-46 (#3) y US-47 (#4) |
+| Meza Huanacune, Juan José | US-48 (#30) y US-49 (#31) | US11, US12 y US14 (#5, #6, #7), US33, US13, US21 y US35 (#9 a #12) |
 
 ## 4.2.3.5. Testing Suite Evidence for Sprint Review
 
