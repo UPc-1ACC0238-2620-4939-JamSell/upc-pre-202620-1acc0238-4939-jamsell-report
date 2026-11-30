@@ -1756,14 +1756,14 @@ En el backend se agregaron los endpoints que consumen las nuevas pantallas, mant
 | US-41 | Filtro de movimientos financieros por tipo, estado y rango de fechas | Luis Angel Pillaca Vidal | `feature/US41-finance-movements-filter` | `96670e6` | #52 | 29/11/2026 |
 
 <div align="center">
-  <p><b>Figura 4.X.</b> Historial de commits de la rama develop — gethics-backend (Sprint 3).</p>
-  <img src="images/sprint3-backend-commits.png" alt="Commits del backend, Sprint 3" width="800">
+  <p><b>Figura 4.X.</b> Pull Requests del Sprint 3 — gethics-backend (Sprint 3).</p>
+  <img src="images/sprint3-backend-pull-requests.png" alt="pull del backend, Sprint 3" width="800">
   <p><i><b>Fuente:</b> GitHub, repositorio gethics-backend.</i></p>
 </div>
 
 <div align="center">
-  <p><b>Figura 4.X.</b> Pull Requests del Sprint 3 — gethics-backend.</p>
-  <img src="images/sprint3-backend-pull-requests.png" alt="Pull Requests del backend, Sprint 3" width="800">
+  <p><b>Figura 4.X.</b> Historial de commits de la rama develop  — gethics-backend.</p>
+  <img src="images/sprint3-backend-commits.png" alt="commits del backend, Sprint 3" width="800">
   <p><i><b>Fuente:</b> GitHub, repositorio gethics-backend.</i></p>
 </div>
 
@@ -1814,13 +1814,13 @@ En el Sprint 3 se creó el repositorio `gethics-flutter-app` para el flujo del v
 | US-40 | Tarjeta de reintento de sincronización en el calendario sanitario del veterinario | Luis Angel Pillaca Vidal | `feature/US40-retry-offline-sync-vet` | `84bd410` | #17 | 30/11/2026 |
 
 <div align="center">
-  <p><b>Figura 4.X.</b> Historial de commits de la rama develop — gethics-flutter-app (Sprint 3).</p>
+  <p><b>Figura 4.X.</b> Pull Requests del Sprint 3 — gethics-flutter-app (Sprint 3).</p>
   <img src="images/sprint3-flutter-commits.png" alt="Commits de la app Flutter, Sprint 3" width="800">
   <p><i><b>Fuente:</b> GitHub, repositorio gethics-flutter-app.</i></p>
 </div>
 
 <div align="center">
-  <p><b>Figura 4.X.</b> Pull Requests del Sprint 3 — gethics-flutter-app.</p>
+  <p><b>Figura 4.X.</b> Historial de commits de la rama develop — gethics-flutter-app.</p>
   <img src="images/sprint3-flutter-pull-requests.png" alt="Pull Requests de la app Flutter, Sprint 3" width="800">
   <p><i><b>Fuente:</b> GitHub, repositorio gethics-flutter-app.</i></p>
 </div>
