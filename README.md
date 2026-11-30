@@ -114,6 +114,7 @@
 | 3.0 | 28/11/2026 | Salazar Miranda, Mateo Paolo | Redacción del Sprint Backlog 3 (4.2.3.3) y de la evidencia de pruebas de US-29, US-36, US-44 y US-45. |
 | 3.0 | 28/11/2026 | Meza Huanacune, Juan José | Redacción del Testing Suite Evidence (4.2.3.5) con las pruebas del backend, de la aplicación Android y de la aplicación Flutter, y del Services Documentation Evidence (4.2.3.7) con los servicios de US48 y US49, sus códigos HTTP y su documentación OpenAPI. |
 | 3.1 | 30/11/2026 | Raymundo Villarroel, Nadhim Abigail | Actualización de la evidencia de ejecución del Sprint 3 y actualización del Registro de Versiones y del Student Outcome con los avances del TB2 de cada integrante, obtenidos de los commits y Pull Requests de los repositorios del equipo. |
+| 3.1 | 30/11/2026 | Pillaca Vidal, Luis Angel | Implementó en los Web Services un endpoint de sincronización por lotes para los eventos sanitarios registrados sin conexión (US40) y el filtro de movimientos financieros por tipo, estado y rango de fechas (US41), y en la aplicación Android la cola de operaciones pendientes con un botón para reintentar la sincronización, junto con los filtros de finanzas.
 
 <br>
 
