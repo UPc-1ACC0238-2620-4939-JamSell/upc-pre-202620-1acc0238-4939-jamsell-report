@@ -485,27 +485,47 @@ Como ganadero, quiero contratar un plan de suscripción según el tamaño de mi 
 | US-02 | Iniciar sesión | EPIC-02 | Must | 2 |
 | US-03 | Recuperar la contraseña | EPIC-02 | Must | 3 |
 | US-04 | Editar el perfil | EPIC-02 | Should | 2 |
+| US-38 | Cerrar sesión | EPIC-02 | Must | 2 |
 | US-05 | Registrar un animal | EPIC-03 | Should | 5 |
 | US-06 | Listar y buscar animales | EPIC-03 | Must | 5 |
 | US-07 | Editar un animal | EPIC-03 | Must | 3 |
 | US-08 | Dar de baja un animal | EPIC-03 | Must | 2 |
+| US-29 | Identificar un animal con código QR | EPIC-03 | Must | 5 |
+| US-30 | Registrar la venta de un animal | EPIC-03 | Should | 5 |
+| US-36 | Consultar los animales sin conexión | EPIC-03 | Should | 5 |
+| US-42 | Filtrar y buscar animales por código o estado | EPIC-03 | Must | 3 |
+| US-43 | Consultar detalle completo de un animal | EPIC-03 | Must | 2 |
 | US-09 | Registrar una granja | EPIC-04 | Should | 3 |
 | US-10 | Asociar animales a una granja | EPIC-04 | Must | 3 |
+| US-32 | Editar una granja | EPIC-04 | Should | 3 |
 | US-11 | Registrar un evento sanitario | EPIC-05 | Should | 5 |
 | US-12 | Consultar el calendario sanitario | EPIC-05 | Must | 5 |
 | US-13 | Recibir recordatorios de vacunación (push) | EPIC-05 | Must | 5 |
 | US-14 | Consultar el historial clínico por animal | EPIC-05 | Must | 5 |
+| US-33 | Cancelar un evento sanitario programado | EPIC-05 | Should | 3 |
+| US-46 | Visualizar alertas de eventos sanitarios próximos | EPIC-05 | Should | 3 |
+| US-47 | Reprogramar un evento sanitario pendiente | EPIC-05 | Should | 3 |
 | US-15 | Registrar ingresos y egresos | EPIC-06 | Must | 5 |
 | US-16 | Consultar el balance económico del ganado | EPIC-06 | Should | 3 |
+| US-31 | Anular un movimiento financiero | EPIC-06 | Should | 3 |
+| US-41 | Filtrar movimientos financieros por tipo y rango de fechas | EPIC-06 | Should | 3 |
 | US-17 | Consultar los clientes asignados (veterinario) | EPIC-07 | Must | 5 |
 | US-18 | Consultar los pacientes de un cliente (veterinario) | EPIC-07 | Must | 5 |
 | US-19 | Registrar la atención veterinaria | EPIC-07 | Must | 5 |
+| US-34 | Desvincular a un cliente asignado | EPIC-07 | Could | 3 |
+| US-44 | Ver detalle de un cliente asignado | EPIC-07 | Should | 3 |
+| US-45 | Consultar historial de atenciones por cliente | EPIC-07 | Should | 3 |
 | US-20 | Consultar reportes y estadísticas del ganado | EPIC-08 | Must | 8 |
 | US-21 | Recibir alertas automáticas por tendencias | EPIC-08 | Should | 5 |
+| US-39 | Exportar el reporte del ganado | EPIC-08 | Should | 3 |
+| US-49 | Filtrar reporte de ganado antes de exportar | EPIC-08 | Could | 3 |
 | US-22 | Recibir notificaciones push generales | EPIC-09 | Must | 3 |
 | US-23 | Integrar dispositivos IoT | EPIC-09 | Could | 8 |
+| US-37 | Consultar las lecturas de un dispositivo | EPIC-09 | Could | 5 |
+| US-48 | Filtrar lecturas de dispositivo por rango de fechas | EPIC-09 | Could | 3 |
 | US-24 | Contratar planes de suscripción in-app | EPIC-10 | Won't | 6 |
-
+| US-35 | Registrar eventos sanitarios sin conexión | EPIC-11 | Should | 5 |
+| US-40 | Reintentar sincronización de eventos sanitarios offline | EPIC-11 | Should | 3 |
 ---
 
 ## 2.5. Strategic-Level Domain-Driven Design.
